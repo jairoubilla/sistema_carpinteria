@@ -3,3 +3,5 @@ historial_presupuestos.txt
 ejercicios.py
 evaluacionnivel0.py
 base_datos.json
+respaldos/*.sql
+*.sql

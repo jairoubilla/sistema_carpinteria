@@ -10,6 +10,7 @@ class Presupuesto:
         self.total = total_calculado
         self.estado = "Pendiente"
         self.finanzas = Finanzas(total_calculado)
+        self.empleado_asignado = None
         
         if id_orden is None:
             self.id_orden = random.randint(1000, 9999)
