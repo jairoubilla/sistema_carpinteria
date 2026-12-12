@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 # === INICIO: IMPORTS Y ARRANQUE ===
 # Acá traemos CustomTkinter, las vistas de cada pantalla y los módulos propios.
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
 import threading
 from tkinter import messagebox
 import customtkinter as ctk
@@ -21,17 +18,12 @@ from vista_inicio import VistaInicio
 from vista_presupuestos import VistaPresupuestos
 from vista_reportes import VistaReportes
 from vista_taller import VistaTaller
-<<<<<<< HEAD
 # === FIN: IMPORTS Y ARRANQUE ===
 
 
 # === INICIO: LOGO DEL NEGOCIO ===
 # Carga el logo si existe el archivo y si está Pillow instalado.
 # Si no está o falla algo, devuelve None y la app sigue andando igual.
-=======
-
-
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
 def _cargar_logo_negocio(ruta_logo, size=(42, 42)):
     if Image is None or ruta_logo is None:
         return None
@@ -42,7 +34,6 @@ def _cargar_logo_negocio(ruta_logo, size=(42, 42)):
         return ctk.CTkImage(light_image=imagen, dark_image=imagen, size=size)
     except Exception:
         return None
-<<<<<<< HEAD
 # === FIN: LOGO DEL NEGOCIO ===
 
 
@@ -51,12 +42,6 @@ class AppCarpinteria(ctk.CTk):
     # --- INICIO: ARMADO INICIAL DE LA VENTANA ---
     def __init__(self):
         # Leemos primero si quedó en oscuro o claro para que no pegue el fogonazo al abrir
-=======
-
-
-class AppCarpinteria(ctk.CTk):
-    def __init__(self):
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.modo_oscuro = cargar_modo_oscuro(False)
         estilos.configurar_modo_apariencia(self.modo_oscuro)
 
@@ -70,25 +55,16 @@ class AppCarpinteria(ctk.CTk):
         self.seccion_actual = ("inicio", self.vista_inicio)
         self.logo_sidebar = _cargar_logo_negocio(RUTA_LOGO_NEGOCIO, size=(42, 42))
 
-<<<<<<< HEAD
         # --- INICIO: ZONA DERECHA (DONDE CARGAN LAS VISTAS) ---
-=======
-        # --- ÁREA PRINCIPAL ---
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.main_frame = ctk.CTkFrame(
             self,
             corner_radius=0,
             fg_color=estilos.BG_MAIN,
         )
         self.main_frame.pack(side="right", fill="both", expand=True)
-<<<<<<< HEAD
         # --- FIN: ZONA DERECHA (DONDE CARGAN LAS VISTAS) ---
 
         # --- INICIO: MENÚ LATERAL IZQUIERDO ---
-=======
-
-        # --- BARRA LATERAL (SECTORES) ---
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.sidebar_frame = ctk.CTkFrame(
             self,
             width=230,
@@ -98,11 +74,7 @@ class AppCarpinteria(ctk.CTk):
         self.sidebar_frame.pack(side="left", fill="y", before=self.main_frame)
         self.sidebar_frame.pack_propagate(False)
 
-<<<<<<< HEAD
         # -- INICIO: LOGO Y NOMBRE DEL TALLER --
-=======
-        # Encabezado con logo + nombre del negocio
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         bloque_marca = ctk.CTkFrame(self.sidebar_frame, fg_color="transparent")
         bloque_marca.pack(fill="x", padx=12, pady=(20, 16))
 
@@ -136,28 +108,18 @@ class AppCarpinteria(ctk.CTk):
                 wraplength=155,
                 justify="left",
             ).pack(anchor="w")
-<<<<<<< HEAD
         # -- FIN: LOGO Y NOMBRE DEL TALLER --
 
         # -- INICIO: INSTANCIAS DE CADA PANTALLA --
         # Se crean una vez acá para no andar armándolas de cero a cada rato
-=======
-
-        # Controladores de vistas
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.vista_inicio_ctrl = VistaInicio(self)
         self.vista_presupuestos_ctrl = VistaPresupuestos(self)
         self.vista_caja_ctrl = VistaCaja(self)
         self.vista_taller_ctrl = VistaTaller(self)
         self.vista_reportes_ctrl = VistaReportes(self)
-<<<<<<< HEAD
         # -- FIN: INSTANCIAS DE CADA PANTALLA --
 
         # -- INICIO: BOTONES FIJOS ABAJO (RESPALDO Y TEMA) --
-=======
-
-        # Botones inferiores (respaldo y tema)
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.btn_respaldo = ctk.CTkButton(
             self.sidebar_frame,
             text="Respaldar BD (.sql)",
@@ -183,7 +145,6 @@ class AppCarpinteria(ctk.CTk):
             command=self.alternar_tema,
         )
         self.btn_tema.pack(side="bottom", fill="x", padx=12, pady=(0, 8))
-<<<<<<< HEAD
         # -- FIN: BOTONES FIJOS ABAJO (RESPALDO Y TEMA) --
 
         # -- INICIO: BOTONES DE SECCIONES --
@@ -194,17 +155,6 @@ class AppCarpinteria(ctk.CTk):
             ("caja", " Caja y Pagos", self.vista_caja),
             ("taller", " Taller y Personal", self.vista_taller),
             ("reportes", " Reportes y Estadísticas", self.vista_reportes),
-=======
-
-        # Botones de navegación
-        self.botones_menu = {}
-        secciones = [
-            ("inicio", "0. Panel Principal", self.vista_inicio),
-            ("presupuestos", "1. Presupuestos y Ventas", self.vista_presupuestos),
-            ("caja", "2. Caja y Pagos", self.vista_caja),
-            ("taller", "3. Taller y Personal", self.vista_taller),
-            ("reportes", "4. Reportes y Estadísticas", self.vista_reportes),
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         ]
 
         for clave, texto, comando in secciones:
@@ -221,7 +171,6 @@ class AppCarpinteria(ctk.CTk):
             )
             btn.pack(fill="x", padx=12, pady=4)
             self.botones_menu[clave] = btn
-<<<<<<< HEAD
         # -- FIN: BOTONES DE SECCIONES --
         # --- FIN: MENÚ LATERAL IZQUIERDO ---
 
@@ -233,16 +182,6 @@ class AppCarpinteria(ctk.CTk):
     # --- INICIO: CAMBIO DE PANTALLA Y OCULTAR MENÚ ---
     def _seleccionar_seccion(self, clave, comando):
         # Marca en azul el botón activo y apaga el resto antes de dibujar la vista
-=======
-
-        # Abrir vista inicial resaltada
-        self._seleccionar_seccion("inicio", self.vista_inicio)
-
-        # Guardar preferencia al cerrar ventana
-        self.protocol("WM_DELETE_WINDOW", self._al_cerrar)
-
-    def _seleccionar_seccion(self, clave, comando):
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.seccion_actual = (clave, comando)
         for k, btn in self.botones_menu.items():
             if k == clave:
@@ -260,10 +199,7 @@ class AppCarpinteria(ctk.CTk):
         comando()
 
     def limpiar_area(self):
-<<<<<<< HEAD
         # Borra lo que había en pantalla y deja arriba el botón para esconder/mostrar el menú
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         self.main_frame.configure(fg_color=estilos.BG_MAIN)
         for widget in self.main_frame.winfo_children():
             widget.destroy()
@@ -280,7 +216,6 @@ class AppCarpinteria(ctk.CTk):
         )
         self.btn_toggle_menu.pack(anchor="nw", padx=15, pady=(8, 0))
 
-<<<<<<< HEAD
     def toggle_menu(self):
         if self.menu_visible:
             self.sidebar_frame.pack_forget()
@@ -294,8 +229,6 @@ class AppCarpinteria(ctk.CTk):
 
     # --- INICIO: RESPALDO DE LA BASE DE DATOS ---
     # Se manda a un hilo aparte para que la ventana no se tilde mientras genera el .sql
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     def hacer_respaldo_bd(self):
         self.btn_respaldo.configure(state="disabled", text="Respaldando...")
 
@@ -318,23 +251,9 @@ class AppCarpinteria(ctk.CTk):
             )
         else:
             messagebox.showerror("Error al respaldar BD", detalle)
-<<<<<<< HEAD
     # --- FIN: RESPALDO DE LA BASE DE DATOS ---
 
     # --- INICIO: MODO CLARO / OSCURO Y CIERRE ---
-=======
-
-    def toggle_menu(self):
-        if self.menu_visible:
-            self.sidebar_frame.pack_forget()
-            self.menu_visible = False
-            self.btn_toggle_menu.configure(text="☰ Mostrar menú")
-        else:
-            self.sidebar_frame.pack(side="left", fill="y", before=self.main_frame)
-            self.menu_visible = True
-            self.btn_toggle_menu.configure(text="☰ Menú")
-
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     def alternar_tema(self):
         self.modo_oscuro = not self.modo_oscuro
         guardar_modo_oscuro(self.modo_oscuro)
@@ -352,26 +271,16 @@ class AppCarpinteria(ctk.CTk):
 
         self.btn_respaldo.configure(hover_color=estilos.SIDEBAR_HOVER)
 
-<<<<<<< HEAD
         # Volvemos a pintar la sección actual para que tome los colores nuevos
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         clave_act, cmd_act = self.seccion_actual
         self._seleccionar_seccion(clave_act, cmd_act)
 
     def _al_cerrar(self):
         guardar_modo_oscuro(self.modo_oscuro)
         self.destroy()
-<<<<<<< HEAD
     # --- FIN: MODO CLARO / OSCURO Y CIERRE ---
 
     # --- INICIO: LLAMADOS A CADA VISTA ---
-=======
-
-    # ==========================================================
-    # VISTAS
-    # ==========================================================
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     def vista_inicio(self):
         self.vista_inicio_ctrl.renderizar()
 
@@ -389,7 +298,6 @@ class AppCarpinteria(ctk.CTk):
 
     def vista_reportes(self):
         self.vista_reportes_ctrl.renderizar()
-<<<<<<< HEAD
     # --- FIN: LLAMADOS A CADA VISTA ---
 # === FIN: VENTANA PRINCIPAL DE LA APP ===
 
@@ -399,10 +307,3 @@ if __name__ == "__main__":
     app = AppCarpinteria()
     app.mainloop()
 # === FIN: EJECUCIÓN ===
-=======
-
-
-if __name__ == "__main__":
-    app = AppCarpinteria()
-    app.mainloop()
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188

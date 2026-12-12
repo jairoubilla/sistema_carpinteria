@@ -4,9 +4,5 @@ ejercicios.py
 evaluacionnivel0.py
 base_datos.json
 respaldos/*.sql
-<<<<<<< HEAD
 *.sql
 .env
-=======
-*.sql
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188

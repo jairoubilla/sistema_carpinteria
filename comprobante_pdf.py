@@ -1,9 +1,6 @@
-<<<<<<< HEAD
 # === INICIO: GENERADOR DE COMPROBANTES PDF ===
 # Arma el comprobante en PDF de una orden con sus abonos y saldo pendiente,
 # usando el mismo nombre y logo del negocio que la app.
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
 from datetime import datetime
 from pathlib import Path
 from fpdf import FPDF
@@ -12,10 +9,7 @@ from config_negocio import NOMBRE_NEGOCIO, RUTA_LOGO_NEGOCIO, SUBTITULO_NEGOCIO
 from database import conectar_db, obtener_pagos_orden
 
 
-<<<<<<< HEAD
 # --- INICIO: CONSULTA DE ORDEN Y PAGOS ---
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
 def obtener_detalle_orden_para_pdf(id_orden):
     conexion = conectar_db()
     cursor = conexion.cursor()
@@ -23,8 +17,8 @@ def obtener_detalle_orden_para_pdf(id_orden):
         cursor.execute(
             """
             SELECT id_orden, fecha, cliente_nombre, cliente_telefono,
-                   descripcion_trabajo, monto_total, saldo_pendiente,
-                   estado, empleado_asignado
+                descripcion_trabajo, monto_total, saldo_pendiente,
+                estado, empleado_asignado
             FROM presupuestos
             WHERE id_orden = %s
             """,
@@ -50,45 +44,27 @@ def obtener_detalle_orden_para_pdf(id_orden):
     finally:
         cursor.close()
         conexion.close()
-<<<<<<< HEAD
 # --- FIN: CONSULTA DE ORDEN Y PAGOS ---
 
 
 # --- INICIO: DIBUJO DEL PDF ---
-=======
-
-
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
 def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
     orden, pagos = obtener_detalle_orden_para_pdf(id_orden)
 
     salida = Path(carpeta_salida)
     salida.mkdir(parents=True, exist_ok=True)
-<<<<<<< HEAD
-=======
-
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     nombre_archivo = salida / f"comprobante_orden_{orden['id_orden']}.pdf"
 
     pdf = FPDF(orientation="P", unit="mm", format="A4")
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
-<<<<<<< HEAD
     # -- INICIO: CABECERA CON LOGO Y NOMBRE --
     y_top = pdf.get_y()
     x_texto = 10
 
     logo_path = Path(RUTA_LOGO_NEGOCIO) if RUTA_LOGO_NEGOCIO else None
     if logo_path and logo_path.exists():
-=======
-    # Encabezado del negocio con logo + nombre
-    y_top = pdf.get_y()
-    x_texto = 10
-
-    logo_path = Path(RUTA_LOGO_NEGOCIO)
-    if logo_path.exists():
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
         try:
             pdf.image(str(logo_path), x=10, y=y_top, w=20)
             x_texto = 34
@@ -115,7 +91,6 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
         ln=True,
     )
 
-<<<<<<< HEAD
     # Bajamos el cursor por debajo del logo para que no se pisen los textos
     if pdf.get_y() < y_top + 22:
         pdf.set_y(y_top + 22)
@@ -123,14 +98,6 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
     # -- FIN: CABECERA CON LOGO Y NOMBRE --
 
     # -- INICIO: DATOS DEL CLIENTE Y TRABAJO --
-=======
-    # Asegurar que el cursor baje por debajo del logo
-    if pdf.get_y() < y_top + 22:
-        pdf.set_y(y_top + 22)
-    pdf.ln(3)
-
-    # Datos de la orden y cliente
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     pdf.set_fill_color(240, 242, 245)
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, "Datos del Cliente y Trabajo", fill=True, ln=True)
@@ -148,14 +115,9 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
     pdf.set_font("Helvetica", "", 10)
     pdf.multi_cell(0, 5.5, orden["descripcion"])
     pdf.ln(4)
-<<<<<<< HEAD
     # -- FIN: DATOS DEL CLIENTE Y TRABAJO --
 
     # -- INICIO: RESUMEN DE CUENTA --
-=======
-
-    # Resumen económico
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     total_abonado = max(0.0, orden["total"] - orden["saldo"])
     pdf.set_fill_color(240, 242, 245)
     pdf.set_font("Helvetica", "B", 11)
@@ -167,14 +129,9 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
     pdf.cell(63, 7, f"Total Abonado: ${total_abonado:,.2f}")
     pdf.cell(64, 7, f"Saldo Pendiente: ${orden['saldo']:,.2f}", ln=True)
     pdf.ln(4)
-<<<<<<< HEAD
     # -- FIN: RESUMEN DE CUENTA --
 
     # -- INICIO: HISTORIAL DE ABONOS --
-=======
-
-    # Detalle de abonos
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, "Historial de Abonos / Pagos", fill=True, ln=True)
     pdf.ln(1)
@@ -192,21 +149,14 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
 
         pdf.set_font("Helvetica", "", 9)
         for pago in pagos:
-<<<<<<< HEAD
             # Viene de obtener_pagos_orden: (id_pago, monto, fecha, medio, nota)
-=======
-            # Orden devuelto por obtener_pagos_orden: (id_pago, monto, fecha, medio, nota)
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
             id_pago = str(pago[0]) if len(pago) > 0 else "-"
             raw_monto = pago[1] if len(pago) > 1 else 0
             fecha_p = str(pago[2] or "-") if len(pago) > 2 else "-"
             medio_p = str(pago[3] or "-") if len(pago) > 3 else "-"
             nota_p = str(pago[4] or "") if len(pago) > 4 else ""
 
-<<<<<<< HEAD
             # Limpiamos símbolos o comas por si el monto viene formateado como texto
-=======
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
             monto_limpio = (
                 str(raw_monto)
                 .replace("$", "")
@@ -223,15 +173,9 @@ def generar_comprobante_pdf(id_orden, carpeta_salida="comprobantes"):
             pdf.cell(30, 6.5, f"${monto_p:,.2f}", border=1, align="R")
             pdf.cell(34, 6.5, medio_p[:18], border=1)
             pdf.cell(72, 6.5, nota_p[:40], border=1, ln=True)
-<<<<<<< HEAD
     # -- FIN: HISTORIAL DE ABONOS --
 
     pdf.output(str(nombre_archivo))
     return str(nombre_archivo.resolve())
 # --- FIN: DIBUJO DEL PDF ---
 # === FIN: GENERADOR DE COMPROBANTES PDF ===
-=======
-
-    pdf.output(str(nombre_archivo))
-    return str(nombre_archivo.resolve())
->>>>>>> d1fa3e23796a4948daa7a07b0d35914213413188
