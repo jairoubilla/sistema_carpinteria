@@ -21,6 +21,8 @@ DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 
 
+from datetime import datetime
+
 def conectar_db():
     # Establecemos la conexión con el servidor PostgreSQL
     conexion = psycopg2.connect(
@@ -474,7 +476,7 @@ def obtener_caja_abierta_hoy():
         cursor.execute(
             """
             SELECT id_caja, fecha, monto_inicial, monto_cierre, total_ingresos,
-                   total_gastos, estado, hora_apertura, hora_cierre, observaciones
+                total_gastos, estado, hora_apertura, hora_cierre, observaciones
             FROM cajas_diarias
             WHERE fecha = %s AND estado = 'Abierta'
             ORDER BY id_caja DESC
@@ -669,7 +671,7 @@ def obtener_resumen_facturacion():
             SELECT COALESCE(SUM(monto_total), 0)
             FROM presupuestos p
             WHERE SUBSTRING(fecha, 4, 7) = %s
-              AND NOT EXISTS (SELECT 1 FROM pagos_orden po WHERE po.id_orden = p.id_orden)
+            AND NOT EXISTS (SELECT 1 FROM pagos_orden po WHERE po.id_orden = p.id_orden)
             """,
             (mes_anio_actual,),
         )
@@ -729,7 +731,7 @@ def obtener_reporte_entradas_vs_salidas():
             SELECT COALESCE(SUM(monto_total), 0)
             FROM presupuestos p
             WHERE SUBSTRING(fecha, 4, 7) = %s
-              AND NOT EXISTS (SELECT 1 FROM pagos_orden po WHERE po.id_orden = p.id_orden)
+            AND NOT EXISTS (SELECT 1 FROM pagos_orden po WHERE po.id_orden = p.id_orden)
             """,
             (mes_anio_actual,),
         )
@@ -812,7 +814,7 @@ def obtener_movimientos_detallados(fecha_desde="", fecha_hasta="", tipo_filtro="
             cursor.execute(
                 """
                 SELECT po.id_pago, po.id_orden, p.cliente_nombre, po.monto,
-                       po.fecha_pago, po.medio_pago, po.nota
+                    po.fecha_pago, po.medio_pago, po.nota
                 FROM pagos_orden po
                 LEFT JOIN presupuestos p ON p.id_orden = po.id_orden
                 ORDER BY po.id_pago DESC
