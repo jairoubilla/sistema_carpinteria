@@ -1,8 +1,7 @@
 # === INICIO: VISTA PANEL PRINCIPAL (VISTA_INICIO.PY) ===
-# Acá armamos la pantalla de inicio con los números rápidos (KPIs) y los
-# dos gráficos de barras horizontales (estados de órdenes y carga por encargado).
-# Todo toma colores de estilos.py para que se adapte al modo claro u oscuro.
-import tkinter as tk
+# Acá mostramos el resumen general del taller: facturación mensual,
+# facturación histórica, saldo pendiente, órdenes y movimiento diario.
+from tkinter import messagebox, ttk
 import customtkinter as ctk
 
 import database as db
@@ -14,170 +13,152 @@ import estilos
 class VistaInicio:
     # --- INICIO: CONSTRUCTOR ---
     def __init__(self, app):
-        # Guardamos la referencia a la ventana principal para limpiar el área y leer el tema
         self.app = app
     # --- FIN: CONSTRUCTOR ---
 
-    # --- INICIO: RENDER PRINCIPAL DE LA PANTALLA ---
+    # --- INICIO: RENDER PRINCIPAL ---
     def renderizar(self):
         self.app.limpiar_area()
         parent = self.app.main_frame
 
-        # -- INICIO: ENCABEZADO DEL PANEL --
+        # -- INICIO: ENCABEZADO --
         header = ctk.CTkFrame(parent, fg_color="transparent")
-        header.pack(fill="x", padx=20, pady=(10, 12))
+        header.pack(fill="x", padx=20, pady=(10, 8))
 
         ctk.CTkLabel(
             header,
-            text="Panel Principal",
+            text=" Panel Principal",
             font=ctk.CTkFont(size=22, weight="bold"),
             text_color=estilos.TEXT_PRIMARY,
         ).pack(anchor="w")
 
         ctk.CTkLabel(
             header,
-            text="Resumen general de órdenes, cobros y trabajo en el taller",
+            text="Facturación mensual, histórica, saldo pendiente y movimiento diario",
             font=ctk.CTkFont(size=12),
             text_color=estilos.TEXT_MUTED,
         ).pack(anchor="w")
-        # -- FIN: ENCABEZADO DEL PANEL --
+        # -- FIN: ENCABEZADO --
 
-        # -- INICIO: TARJETAS KPI --
-        # Acá van las tarjetas superiores con los totales clave
-        fila_kpi = ctk.CTkFrame(parent, fg_color="transparent")
-        fila_kpi.pack(fill="x", padx=20, pady=(0, 14))
-        # -- FIN: TARJETAS KPI --
+        # -- INICIO: TARJETAS DE MÉTRICAS --
+        cards_frame = ctk.CTkFrame(parent, fg_color="transparent")
+        cards_frame.pack(fill="x", padx=20, pady=(0, 10))
+        for col in range(4):
+            cards_frame.grid_columnconfigure(col, weight=1, uniform="kpi")
 
-        # -- INICIO: GRÁFICOS DE BARRAS HORIZONTALES --
-        # Dos columnas con tk.Canvas: estados de órdenes y carga por encargado
-        fila_graficos = ctk.CTkFrame(parent, fg_color="transparent")
-        fila_graficos.pack(fill="both", expand=True, padx=20, pady=(0, 16))
-        # -- FIN: GRÁFICOS DE BARRAS HORIZONTALES --
-    # --- FIN: RENDER PRINCIPAL DE LA PANTALLA ---
+        self.lbl_mensual = self._crear_tarjeta(cards_frame, 0, "Facturado Mensual", "$0.00")
+        self.lbl_historico = self._crear_tarjeta(cards_frame, 1, "Total Histórico", "$0.00")
+        self.lbl_saldo_pendiente = self._crear_tarjeta(cards_frame, 2, "Saldo Pendiente", "$0.00")
+        self.lbl_trabajos = self._crear_tarjeta(cards_frame, 3, "Órdenes Cargadas", "0")
+        # -- FIN: TARJETAS DE MÉTRICAS --
 
-    # --- INICIO: TARJETAS RESUMEN ---
-    def _crear_tarjeta_kpi(self, contenedor, titulo, valor, detalle=""):
-        # Cada tarjeta usa BG_CARD / CARD_BORDER para cambiar limpia entre claro y oscuro
-        tarjeta = ctk.CTkFrame(
-            contenedor,
+        # -- INICIO: MOVIMIENTO DEL DÍA --
+        marco_mov = ctk.CTkFrame(
+            parent,
             fg_color=estilos.CARD_BG,
             border_width=1,
             border_color=estilos.CARD_BORDER,
             corner_radius=10,
         )
+        marco_mov.pack(fill="both", expand=True, padx=20, pady=(0, 16))
+
+        cab_mov = ctk.CTkFrame(marco_mov, fg_color="transparent")
+        cab_mov.pack(fill="x", padx=12, pady=(10, 4))
+
+        self.lbl_fecha_mov = ctk.CTkLabel(
+            cab_mov,
+            text="Órdenes de hoy",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            text_color=estilos.TEXT_PRIMARY,
+        )
+        self.lbl_fecha_mov.pack(side="left")
+
+        ctk.CTkButton(
+            cab_mov,
+            text="Actualizar",
+            width=95,
+            fg_color="#1A3B5C",
+            hover_color=estilos.SIDEBAR_HOVER,
+            command=self._cargar_resumen,
+        ).pack(side="right")
+
+        cols = ("id_orden", "cliente", "total", "saldo", "estado", "empleado")
+        self.tabla_hoy = ttk.Treeview(marco_mov, columns=cols, show="headings", height=9)
+        titulos = {
+            "id_orden": "Orden #",
+            "cliente": "Cliente",
+            "total": "Monto Total",
+            "saldo": "Saldo Pendiente",
+            "estado": "Estado",
+            "empleado": "Empleado",
+        }
+        for c, t in titulos.items():
+            self.tabla_hoy.heading(c, text=t)
+            self.tabla_hoy.column(c, width=125, anchor="center")
+        self.tabla_hoy.column("cliente", width=210, anchor="w")
+        self.tabla_hoy.pack(fill="both", expand=True, padx=10, pady=(4, 10))
+        # -- FIN: MOVIMIENTO DEL DÍA --
+
+        self._cargar_resumen()
+    # --- FIN: RENDER PRINCIPAL ---
+
+    # --- INICIO: HELPERS Y CARGA DE DATOS ---
+    def _crear_tarjeta(self, parent, col, titulo, valor_inicial):
+        card = ctk.CTkFrame(
+            parent,
+            fg_color=estilos.CARD_BG,
+            border_width=1,
+            border_color=estilos.CARD_BORDER,
+            corner_radius=10,
+        )
+        card.grid(row=0, column=col, padx=5, sticky="nsew")
+
         ctk.CTkLabel(
-            tarjeta,
+            card,
             text=titulo,
             font=ctk.CTkFont(size=12),
             text_color=estilos.TEXT_MUTED,
-        ).pack(anchor="w", padx=14, pady=(10, 2))
+        ).pack(anchor="w", padx=12, pady=(10, 2))
 
-        ctk.CTkLabel(
-            tarjeta,
-            text=str(valor),
-            font=ctk.CTkFont(size=20, weight="bold"),
+        lbl_valor = ctk.CTkLabel(
+            card,
+            text=valor_inicial,
+            font=ctk.CTkFont(size=18, weight="bold"),
             text_color=estilos.TEXT_PRIMARY,
-        ).pack(anchor="w", padx=14, pady=(0, 4))
-
-        if detalle:
-            ctk.CTkLabel(
-                tarjeta,
-                text=detalle,
-                font=ctk.CTkFont(size=11),
-                text_color=estilos.TEXT_MUTED,
-            ).pack(anchor="w", padx=14, pady=(0, 10))
-        return tarjeta
-    # --- FIN: TARJETAS RESUMEN ---
-
-    # --- INICIO: DIBUJO DE BARRAS HORIZONTALES ---
-    def _dibujar_barras_horizontales(self, contenedor, titulo, datos):
-        # Usamos tk.Canvas porque nos da control exacto del ancho, textos y colores
-        # datos: lista de tuplas (etiqueta, cantidad, color_barra)
-        marco = ctk.CTkFrame(
-            contenedor,
-            fg_color=estilos.CARD_BG,
-            border_width=1,
-            border_color=estilos.CARD_BORDER,
-            corner_radius=10,
         )
-        marco.pack(side="left", fill="both", expand=True, padx=6)
+        lbl_valor.pack(anchor="w", padx=12, pady=(0, 10))
+        return lbl_valor
 
-        ctk.CTkLabel(
-            marco,
-            text=titulo,
-            font=ctk.CTkFont(size=14, weight="bold"),
-            text_color=estilos.TEXT_PRIMARY,
-        ).pack(anchor="w", padx=14, pady=(12, 8))
+    def _cargar_resumen(self):
+        try:
+            stats = db.obtener_estadisticas()
+            fact = db.obtener_resumen_facturacion()
+            mov = db.obtener_movimiento_del_dia()
+        except Exception as e:
+            messagebox.showerror("Error al cargar panel", str(e))
+            return
 
-        canvas = tk.Canvas(
-            marco,
-            bg=estilos.CARD_BG,
-            highlightthickness=0,
-            height=220,
-        )
-        canvas.pack(fill="both", expand=True, padx=14, pady=(0, 12))
+        self.lbl_mensual.configure(text=f"${fact['mensual']:,.2f}")
+        self.lbl_historico.configure(text=f"${fact['historico']:,.2f}")
+        self.lbl_saldo_pendiente.configure(text=f"${fact['saldo_pendiente']:,.2f}")
+        self.lbl_trabajos.configure(text=str(stats["trabajos"]))
+        self.lbl_fecha_mov.configure(text=f"Órdenes registradas hoy ({mov['fecha']})")
 
-        def _pintar(_event=None):
-            # Redibujamos al cambiar el tamaño de la ventana para que las barras no se corten
-            canvas.delete("all")
-            ancho = max(canvas.winfo_width(), 220)
-            if not datos:
-                canvas.create_text(
-                    ancho // 2,
-                    90,
-                    text="Sin datos para mostrar todavía",
-                    fill=estilos.TEXT_MUTED,
-                    font=("Segoe UI", 10),
-                )
-                return
+        for item in self.tabla_hoy.get_children():
+            self.tabla_hoy.delete(item)
 
-            max_val = max((v for _, v, _ in datos), default=1) or 1
-            y = 14
-            alto_barra = 20
-            separacion = 16
-            ancho_etiqueta = 120
-            margen_derecho = 45
-            ancho_util = max(ancho - ancho_etiqueta - margen_derecho, 40)
-
-            for etiqueta, valor, color in datos:
-                largo = int((valor / max_val) * ancho_util) if max_val > 0 else 0
-                canvas.create_text(
-                    4,
-                    y + alto_barra // 2,
-                    text=str(etiqueta),
-                    anchor="w",
-                    fill=estilos.TEXT_PRIMARY,
-                    font=("Segoe UI", 9, "bold"),
-                )
-                # Fondo suave de la barra para notar el tope máximo
-                canvas.create_rectangle(
-                    ancho_etiqueta,
-                    y,
-                    ancho_etiqueta + ancho_util,
-                    y + alto_barra,
-                    fill=estilos.CARD_BORDER,
-                    outline="",
-                )
-                if largo > 0:
-                    canvas.create_rectangle(
-                        ancho_etiqueta,
-                        y,
-                        ancho_etiqueta + largo,
-                        y + alto_barra,
-                        fill=color,
-                        outline="",
-                    )
-                canvas.create_text(
-                    ancho_etiqueta + ancho_util + 8,
-                    y + alto_barra // 2,
-                    text=str(valor),
-                    anchor="w",
-                    fill=estilos.TEXT_PRIMARY,
-                    font=("Segoe UI", 9, "bold"),
-                )
-                y += alto_barra + separacion
-
-        canvas.bind("<Configure>", _pintar)
-        return marco
-    # --- FIN: DIBUJO DE BARRAS HORIZONTALES ---
+        for fila in mov["ordenes"]:
+            self.tabla_hoy.insert(
+                "",
+                "end",
+                values=(
+                    fila[0],
+                    fila[1] or "",
+                    f"${float(fila[2] or 0):,.2f}",
+                    f"${float(fila[3] or 0):,.2f}",
+                    fila[4] or "",
+                    fila[5] or "Sin asignar",
+                ),
+            )
+    # --- FIN: HELPERS Y CARGA DE DATOS ---
 # === FIN: CLASE VISTA INICIO ===

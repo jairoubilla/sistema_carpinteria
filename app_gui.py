@@ -150,11 +150,11 @@ class AppCarpinteria(ctk.CTk):
         # -- INICIO: BOTONES DE SECCIONES --
         self.botones_menu = {}
         secciones = [
-            ("inicio", "0. Panel Principal", self.vista_inicio),
-            ("presupuestos", "1. Presupuestos y Ventas", self.vista_presupuestos),
-            ("caja", "2. Caja y Pagos", self.vista_caja),
-            ("taller", "3. Taller y Personal", self.vista_taller),
-            ("reportes", "4. Reportes y Estadísticas", self.vista_reportes),
+            ("inicio", " Panel Principal", self.vista_inicio),
+            ("presupuestos", " Presupuestos y Ventas", self.vista_presupuestos),
+            ("caja", " Caja y Pagos", self.vista_caja),
+            ("taller", " Taller y Personal", self.vista_taller),
+            ("reportes", " Reportes y Estadísticas", self.vista_reportes),
         ]
 
         for clave, texto, comando in secciones:
